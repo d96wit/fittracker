@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0e0f11">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FitTracker">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="120x120" href="apple-touch-icon-120.png">
+<link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
+<title>Fitness Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0f11;
+  --surface: #16181c;
+  --surface2: #1e2026;
+  --border: #2a2d35;
+  --border2: #363a45;
+  --text: #f0f1f3;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --muted: #7a7f8e;
+  --faint: #3a3f4d;
+  --green: #3ddc84;
+  --green-dim: #1a4733;
+  --green-mid: #2a9e60;
+  --amber: #f5c842;
+  --amber-dim: #3d3010;
+  --blue: #4fa3e8;
+  --blue-dim: #162d45;
+  --red: #e85050;
+  --red-dim: #3d1616;
+  --purple: #a78bfa;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --mono: 'DM Mono', monospace;
+  --sans: 'Sora', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ── Layout ── */
+.app {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 28px 20px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--green);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo-icon svg { width: 20px; height: 20px; }
+
+.logo-text h1 { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+.logo-text p { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+/* Phase nav */
+.nav-label {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.phase-btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  cursor: pointer;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 13px;
+  transition: all 0.15s;
+  margin-bottom: 4px;
+}
+
+.phase-btn:hover { background: var(--surface2); color: var(--text); }
+
+.phase-btn.active {
+  background: var(--green-dim);
+  border-color: var(--green-mid);
+  color: var(--green);
+  font-weight: 500;
+}
+
+.phase-btn .week-range {
+  display: block;
+  font-size: 11px;
+  font-family: var(--mono);
+  opacity: 0.7;
+  margin-top: 2px;
+}
+
+/* Stats */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.stat-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+}
+
+.stat-box .val {
+  font-size: 22px;
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--green);
+  line-height: 1;
+}
+
+.stat-box .lbl {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+  font-family: var(--mono);
+}
+
+.stat-box.wide { grid-column: span 2; }
+
+/* Progress bar */
+.prog-wrap { margin-top: auto; }
+.prog-label { display: flex; justify-content: space-between; font-size: 11px; font-family: var(--mono); color: var(--muted); margin-bottom: 6px; }
+.prog-track { height: 4px; background: var(--faint); border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width 0.4s ease; }
+
+/* ── Main ── */
+.main { padding: 28px 32px; overflow-y: auto; }
+
+.main-header {
+  margin-bottom: 24px;
+}
+
+.phase-title { font-size: 22px; font-weight: 600; letter-spacing: -0.5px; }
+.phase-sub { font-size: 13px; color: var(--muted); margin-top: 4px; font-family: var(--mono); }
+
+/* Day cards */
+.days-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+
+.day-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.day-card:hover { border-color: var(--border2); }
+.day-card.completed { border-color: var(--green-mid); }
+.day-card.active-card { border-color: var(--blue); }
+
+.day-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.day-check {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  background: transparent;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.day-check.done {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.day-check.done::after {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid #000;
+  border-bottom: 2px solid #000;
+  transform: rotate(-45deg) translateY(-1px);
+}
+
+.day-info { flex: 1; }
+.day-name { font-size: 15px; font-weight: 500; }
+.day-meta { font-size: 12px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+
+.day-actions { display: flex; align-items: center; gap: 10px; }
+
+.start-btn {
+  padding: 6px 14px;
+  background: var(--blue-dim);
+  border: 1px solid var(--blue);
+  border-radius: 20px;
+  color: var(--blue);
+  font-size: 12px;
+  font-family: var(--mono);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.start-btn:hover { background: var(--blue); color: #000; }
+.start-btn.active-btn { background: var(--blue); color: #000; }
+
+.chevron-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  transition: transform 0.2s;
+}
+.chevron-btn.open { transform: rotate(180deg); }
+
+/* Exercise list */
+.exercise-list {
+  border-top: 1px solid var(--border);
+  display: none;
+}
+.exercise-list.open { display: block; }
+
+.ex-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+}
+.ex-row:last-child { border-bottom: none; }
+.ex-row:hover { background: var(--surface2); }
+
+.ex-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1.5px solid var(--border2);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ex-check.checked {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.ex-check.checked::after {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 5px;
+  border-left: 1.5px solid #000;
+  border-bottom: 1.5px solid #000;
+  transform: rotate(-45deg) translateY(-1px);
+}
+
+.ex-name {
+  flex: 1;
+  font-size: 14px;
+}
+.ex-name.done { text-decoration: line-through; color: var(--muted); }
+
+.ex-sets {
+  font-size: 12px;
+  font-family: var(--mono);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 2px 9px;
+  border-radius: 20px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ex-tag {
+  font-size: 10px;
+  font-family: var(--mono);
+  padding: 2px 7px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.ex-tag.hold {
+  background: var(--amber-dim);
+  color: var(--amber);
+  border: 1px solid #5a4820;
+}
+
+.info-btn {
+  width: 22px;
+  height: 22px;
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  font-family: var(--mono);
+}
+.info-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+/* Timer btn for hold exercises */
+.timer-start-btn {
+  padding: 3px 10px;
+  background: var(--amber-dim);
+  border: 1px solid #5a4820;
+  border-radius: 20px;
+  color: var(--amber);
+  font-size: 11px;
+  font-family: var(--mono);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.timer-start-btn:hover { background: var(--amber); color: #000; }
+
+/* Extras */
+.extras-section { margin-top: 8px; }
+.extras-label { font-size: 10px; font-family: var(--mono); color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+.extra-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
+.extra-title { font-size: 13px; font-weight: 500; color: var(--green); margin-bottom: 4px; }
+.extra-text { font-size: 13px; color: var(--muted); }
+
+/* ── Rest Timer ── */
+.rest-timer {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 200px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  display: none;
+  z-index: 100;
+}
+.rest-timer.visible { display: block; }
+.rest-timer-label { font-size: 10px; font-family: var(--mono); color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+
+.rest-circle {
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 12px;
+  position: relative;
+}
+.rest-circle svg { transform: rotate(-90deg); }
+.rest-circle .track { fill: none; stroke: var(--faint); stroke-width: 5; }
+.rest-circle .prog { fill: none; stroke: var(--green); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 0.5s linear; }
+.rest-circle .prog.low { stroke: var(--red); }
+
+.rest-time-display {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.rest-controls { display: flex; gap: 6px; }
+.rest-ctrl-btn {
+  flex: 1;
+  padding: 6px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+.rest-ctrl-btn:hover { border-color: var(--border2); background: var(--faint); }
+
+.rest-presets { display: flex; gap: 4px; margin-bottom: 10px; }
+.rest-preset {
+  flex: 1;
+  padding: 4px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+.rest-preset:hover, .rest-preset.active { border-color: var(--green-mid); color: var(--green); background: var(--green-dim); }
+
+/* ── Hold Timer Modal ── */
+.hold-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.hold-modal.visible { display: flex; }
+
+.hold-modal-inner {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 32px;
+  width: 320px;
+  text-align: center;
+}
+
+.hold-ex-name { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.hold-ex-sub { font-size: 13px; color: var(--muted); font-family: var(--mono); margin-bottom: 24px; }
+
+.hold-ring {
+  width: 160px;
+  height: 160px;
+  margin: 0 auto 20px;
+  position: relative;
+}
+.hold-ring svg { transform: rotate(-90deg); width: 160px; height: 160px; }
+.hold-ring .htrack { fill: none; stroke: var(--faint); stroke-width: 8; }
+.hold-ring .hprog { fill: none; stroke: var(--amber); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.1s linear; }
+.hold-ring .hprog.done { stroke: var(--green); }
+
+.hold-time {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--mono);
+  font-size: 42px;
+  font-weight: 500;
+}
+
+.hold-status { font-size: 14px; color: var(--muted); margin-bottom: 20px; font-family: var(--mono); }
+
+.hold-btns { display: flex; gap: 8px; justify-content: center; }
+.hold-btn {
+  padding: 9px 20px;
+  border-radius: var(--radius-sm);
+  font-family: var(--sans);
+  font-size: 13px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+}
+.hold-btn.primary { background: var(--amber); color: #000; font-weight: 500; }
+.hold-btn.primary:hover { opacity: 0.85; }
+.hold-btn.secondary { background: transparent; border-color: var(--border2); color: var(--muted); }
+.hold-btn.secondary:hover { color: var(--text); border-color: var(--border2); }
+
+/* ── Info Modal ── */
+.info-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 200;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 16px;
+  overflow-y: auto;
+}
+.info-modal.visible { display: flex; }
+
+.info-modal-inner {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  width: 480px;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.info-modal-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.info-ex-name { font-size: 18px; font-weight: 600; flex: 1; }
+.info-muscle-badge {
+  font-size: 11px;
+  font-family: var(--mono);
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: var(--purple);
+  color: #fff;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.close-btn {
+  width: 28px;
+  height: 28px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.close-btn:hover { color: var(--text); border-color: var(--border2); }
+
+.info-modal-body { padding: 18px 20px 22px; }
+
+.info-desc { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 16px; }
+
+.info-steps-label { font-size: 10px; font-family: var(--mono); color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+
+.info-steps { list-style: none; }
+.info-steps li {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+  margin-bottom: 8px;
+  color: var(--text);
+  line-height: 1.5;
+}
+.info-steps li .step-num {
+  width: 20px;
+  height: 20px;
+  background: var(--faint);
+  border-radius: 50%;
+  font-size: 11px;
+  font-family: var(--mono);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.info-tips {
+  margin-top: 14px;
+  padding: 12px;
+  background: var(--blue-dim);
+  border: 1px solid #1e3f6a;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--blue);
+  line-height: 1.6;
+}
+.info-tips strong { color: #7bc4f7; }
+
+.info-video-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 8px 14px;
+  background: var(--red-dim);
+  border: 1px solid #5a2020;
+  border-radius: var(--radius-sm);
+  color: #f87171;
+  font-size: 12px;
+  font-family: var(--mono);
+  text-decoration: none;
+  transition: all 0.15s;
+}
+.info-video-link:hover { background: var(--red); color: #fff; border-color: var(--red); }
+.info-video-link svg { width: 14px; height: 14px; }
+
+/* ── Responsive ── */
+@media (max-width: 720px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar {
+    position: static;
+    height: auto;
+    padding-top: calc(16px + var(--safe-top));
+  }
+  .main { padding: 16px 14px calc(16px + var(--safe-bottom)); }
+  .rest-timer {
+    bottom: calc(16px + var(--safe-bottom));
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+  .day-header { padding: 13px 14px; }
+  .ex-row { padding: 10px 14px; gap: 8px; }
+  .ex-name { font-size: 13px; }
+  .hold-modal-inner { width: 92vw; padding: 24px 20px; }
+  .info-modal { padding: 20px 10px; }
+  .info-modal-inner { width: 100%; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .start-btn { font-size: 11px; padding: 5px 10px; }
+  .phase-title { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round">
+          <path d="M6 4v6a6 6 0 0012 0V4"/><line x1="4" y1="20" x2="20" y2="20"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <h1>FitTracker</h1>
+        <p>Týdenní plán</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="nav-label">Fáze</div>
+      <button class="phase-btn active" onclick="setPhase(0)">
+        Týden 1–4
+        <span class="week-range">Začáteční adaptace</span>
+      </button>
+      <button class="phase-btn" onclick="setPhase(1)">
+        Týden 5–12
+        <span class="week-range">Budování síly</span>
+      </button>
+      <button class="phase-btn" onclick="setPhase(2)">
+        Týden 13+
+        <span class="week-range">Formování postavy</span>
+      </button>
+    </div>
+
+    <div>
+      <div class="nav-label">Statistiky</div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="val" id="stat-days">0/0</div>
+          <div class="lbl">Dny</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="stat-ex">0%</div>
+          <div class="lbl">Cviky</div>
+        </div>
+        <div class="stat-box wide">
+          <div class="val" id="stat-sets">0</div>
+          <div class="lbl">Sérií celkem</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prog-wrap">
+      <div class="prog-label">
+        <span>Pokrok fáze</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill" id="prog-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="main-header">
+      <div class="phase-title" id="phase-title">Týden 1–4</div>
+      <div class="phase-sub" id="phase-sub">Začáteční adaptace – budování návyku · 3× silový trénink / 45–60 min</div>
+    </div>
+    <div class="days-grid" id="days-container"></div>
+    <div class="extras-section" id="extras-container"></div>
+  </main>
+</div>
+
+<!-- Rest Timer -->
+<div class="rest-timer" id="rest-timer">
+  <div class="rest-timer-label">Odpočinek</div>
+  <div class="rest-presets">
+    <button class="rest-preset" onclick="setRestDuration(60)">60s</button>
+    <button class="rest-preset active" onclick="setRestDuration(90)">90s</button>
+    <button class="rest-preset" onclick="setRestDuration(120)">2m</button>
+    <button class="rest-preset" onclick="setRestDuration(180)">3m</button>
+  </div>
+  <div class="rest-circle">
+    <svg viewBox="0 0 90 90" width="90" height="90">
+      <circle class="track" cx="45" cy="45" r="38"/>
+      <circle class="prog" id="rest-arc" cx="45" cy="45" r="38"
+        stroke-dasharray="238.76" stroke-dashoffset="0"/>
+    </svg>
+    <div class="rest-time-display" id="rest-display">1:30</div>
+  </div>
+  <div class="rest-controls">
+    <button class="rest-ctrl-btn" onclick="toggleRest()" id="rest-play-btn">▶ Start</button>
+    <button class="rest-ctrl-btn" onclick="resetRest()">↺ Reset</button>
+    <button class="rest-ctrl-btn" onclick="closeRest()">✕</button>
+  </div>
+</div>
+
+<!-- Hold Timer Modal (Plank, Dead bug, etc.) -->
+<div class="hold-modal" id="hold-modal">
+  <div class="hold-modal-inner">
+    <div class="hold-ex-name" id="hold-ex-name">Plank</div>
+    <div class="hold-ex-sub" id="hold-ex-sub">Série 1/3 · 30 s</div>
+    <div class="hold-ring">
+      <svg viewBox="0 0 160 160">
+        <circle class="htrack" cx="80" cy="80" r="68"/>
+        <circle class="hprog" id="hold-arc" cx="80" cy="80" r="68"
+          stroke-dasharray="427.26" stroke-dashoffset="0"/>
+      </svg>
+      <div class="hold-time" id="hold-time">30</div>
+    </div>
+    <div class="hold-status" id="hold-status">Stiskni start a drž pozici</div>
+    <div class="hold-btns">
+      <button class="hold-btn primary" id="hold-play-btn" onclick="toggleHold()">▶ Start</button>
+      <button class="hold-btn secondary" onclick="closeHold()">Zavřít</button>
+    </div>
+  </div>
+</div>
+
+<!-- Info Modal -->
+<div class="info-modal" id="info-modal" onclick="closeInfo(event)">
+  <div class="info-modal-inner" onclick="event.stopPropagation()">
+    <div class="info-modal-header">
+      <div>
+        <div class="info-ex-name" id="info-name">Cvik</div>
+        <div style="margin-top:4px;"><span class="info-muscle-badge" id="info-muscle">Svaly</span></div>
+      </div>
+      <button class="close-btn" onclick="closeInfo()">✕</button>
+    </div>
+    <div class="info-modal-body">
+      <p class="info-desc" id="info-desc"></p>
+      <div class="info-steps-label">Jak na to</div>
+      <ul class="info-steps" id="info-steps"></ul>
+      <div class="info-tips" id="info-tips"></div>
+      <a class="info-video-link" id="info-video" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 7s-.18-1.26-.74-1.81c-.71-.74-1.5-.74-1.86-.79C14.7 4.29 12 4.29 12 4.29s-2.7 0-5 .11c-.37.05-1.16.05-1.87.79C4.59 5.74 4.41 7 4.41 7S4.24 8.47 4.24 9.94v1.38c0 1.46.17 2.93.17 2.93s.18 1.26.74 1.82c.71.74 1.64.71 2.06.79C8.47 16.94 12 17 12 17s2.7 0 5-.11c.37-.05 1.15-.06 1.86-.79.56-.56.74-1.82.74-1.82s.17-1.47.17-2.93V9.94C19.76 8.47 19.59 7 19.59 7zm-11 5.96V8.78l5.03 2.59-5.03 2.59z"/></svg>
+        Ukázka na YouTube
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Exercise database ──────────────────────────────────────────────────────
+const EX_INFO = {
+  "Dřep s vlastní vahou": {
+    muscle: "Kvadricepsy, hýždě",
+    desc: "Základní cvik pro rozvoj svalů dolní části těla. Posiluje kvadricepsy, hamstringy, hýžďové svaly i střed těla.",
+    steps: ["Postav se na šířku ramen, špičky mírně ven.", "Pomalu se sniž, jako by ses chtěl posadit na židli.", "Kolena tlač ven – nepovolují dovnitř.", "Záda drž rovná, hrudník vzpřímený.", "Stoupni zpět do stoje a propni kyčle nahoře."],
+    tips: "💡 Pata zůstává celou dobu na zemi. Pokud máš problém s hloubkou, zkus podložit paty.",
+    video: "https://www.youtube.com/results?search_query=dřep+technika"
+  },
+  "Bench press": {
+    muscle: "Hrudník, triceps, ramena",
+    desc: "Základní tlakový cvik pro horní část těla. Rozvíjí prsní svaly, triceps a přední deltový sval.",
+    steps: ["Lehni si na lavičku, chodidla pevně na zemi.", "Uchop činku na šířku ramen (nebo o něco širší).", "Pomalu spusť osu na hrudník – lokte pod 45°.", "Zatlač osu od hrudníku plynule nahoru.", "V horní poloze nepropínej lokty úplně."],
+    tips: "💡 Lopatky stáhni k sobě a drž je přitisknuté k lavičce po celou dobu.",
+    video: "https://www.youtube.com/results?search_query=bench+press+technika"
+  },
+  "Bench press / kliky na vyvýšení": {
+    muscle: "Hrudník, triceps",
+    desc: "Kliky na vyvýšené podložce napodobují bench press – skvělá varianta bez vybavení. Zaměřují se na střední a dolní část prsních svalů.",
+    steps: ["Polož ruce na vyvýšenou plochu (lavičku, židli).", "Tělo drž v přímé linii od hlavy po paty.", "Pokrč lokty a sniž hrudník k podložce.", "Zpět do výchozí polohy, lokty mírně u těla."],
+    tips: "💡 Čím výš podložka, tím snazší cvik. Postupně snižuj, aby ses blížil klasickým klikům.",
+    video: "https://www.youtube.com/results?search_query=kliky+na+vyvýšení"
+  },
+  "Přítahy TRX nebo posilovací gumy": {
+    muscle: "Záda, biceps",
+    desc: "Tahový cvik pro záda – alternativa k přítahům na hrazdě. Posiluje široký sval zádový, biceps a zadní deltový sval.",
+    steps: ["Uchop popruhy TRX nebo gumy, tělo natažené šikmo.", "Přitáhni hrudník k rukám, lopatky tahem k sobě.", "Lokty sviraj podél těla.", "Kontrolovaně se vrať do výchozí polohy."],
+    tips: "💡 Čím více je tělo nakloněno (blíže k horizontále), tím je cvik těžší.",
+    video: "https://www.youtube.com/results?search_query=TRX+přítahy"
+  },
+  "Rumunský mrtvý tah": {
+    muscle: "Hamstringy, hýždě, záda",
+    desc: "Vynikající cvik pro zadní řetězec těla – hamstringy, hýždě a vzpřimovače páteře. Základ pro zdravý pohybový vzorec.",
+    steps: ["Postav se s činkou nebo jednoručkami před stehny.", "Mírně pokrč kolena a drž je v této poloze.", "Předkloň trup (rovná záda!), činka klouzá po nohách dolů.", "Cíti protažení v hamstrinzích.", "Propni kyčle a vrať se do stoje – nevytahuj hrudníkem."],
+    tips: "💡 Záda musí být rovná po celou dobu. Pohyb jde z kyčlí, ne z kolen.",
+    video: "https://www.youtube.com/results?search_query=rumunský+mrtvý+tah+technika"
+  },
+  "Plank": {
+    muscle: "Střed těla (core)",
+    desc: "Statický cvik pro posílení středu těla – břišní svaly, vzpřimovače páteře a hluboký stabilizační systém.",
+    steps: ["Opři se o předloktí a špičky.", "Tělo tvoří přímou linii – záda neprohýbej ani nevypínaj.", "Stáhni břicho a hýždě.", "Drž polohu po celou dobu sady."],
+    tips: "💡 Dívej se do podlahy, ne dopředu. Hlava je prodloužením páteře.",
+    video: "https://www.youtube.com/results?search_query=plank+správná+technika",
+    isHold: true, holdSeconds: 35
+  },
+  "Leg press": {
+    muscle: "Kvadricepsy, hýždě",
+    desc: "Strojový cvik pro dolní části těla. Umožňuje trénovat velkou zátěž bez nároku na stabilizaci.",
+    steps: ["Sedni do přístroje, chodidla na plošinu na šířku ramen.", "Uvolni zarážky a drž ruce na madlech.", "Pokrč kolena do pravého úhlu (kolena neklesají dovnitř).", "Vytlač plošinu zpět – nepropínej kolena úplně."],
+    tips: "💡 Poloha chodidel určuje zaměření: výše = více hýždě, níže = více kvadricepsy.",
+    video: "https://www.youtube.com/results?search_query=leg+press+technika"
+  },
+  "Tlak nad hlavu s jednoručkami": {
+    muscle: "Ramena, triceps",
+    desc: "Tlakový cvik pro deltový sval a triceps. Trénink s jednoručkami rozvíjí symetrii a stabilitu.",
+    steps: ["Sedni nebo stoj, jednoručky v úrovni ramen, dlaně vpřed.", "Zatlač jednoručky nad hlavu – nesrážej je v horní poloze.", "Kontrolovaně spusť zpět na úroveň ramen.", "Záda drž rovná, nevytahuj je do prohnutí."],
+    tips: "💡 Nestrkaj hlavu dopředu v horní poloze. Ucho zůstává v ose ramene.",
+    video: "https://www.youtube.com/results?search_query=overhead+press+jednoručky"
+  },
+  "Stahování kladky": {
+    muscle: "Záda (lat), biceps",
+    desc: "Strojový tahový cvik pro rozvoj širokého zádového svalu. Dobrá alternativa přítahů na hrazdě.",
+    steps: ["Sedni a nastav stehna pod opěrku.", "Uchop hrazdu na šířku ramen nebo širší.", "Tahem stáhni hrazdu k hornímu hrudníku – lopatky dolů a k sobě.", "Kontrolovaně vrať hrazdu nahoru – nenatahuj se celým tělem."],
+    tips: "💡 Nepředkloň se příliš dozadu – pohyb jde z ramen, ne z beder.",
+    video: "https://www.youtube.com/results?search_query=stahování+kladky+technika"
+  },
+  "Hip thrust": {
+    muscle: "Hýždě, hamstringy",
+    desc: "Nejefektivnější cvik pro rozvoj hýžďových svalů. Vhodný pro všechny úrovně pokročilosti.",
+    steps: ["Opři horní záda o lavičku, osu/závaží na bocích.", "Chodidla na šířku ramen, mírně od těla.", "Zatlač boky nahoru – v horní poloze jsou stehna rovnoběžně se zemí.", "Stáhni hýždě v horní poloze a drž 1 s.", "Kontrolovaně spusť dolů."],
+    tips: "💡 Brada ke hrudi, abysi nevytahoval krční páteř.",
+    video: "https://www.youtube.com/results?search_query=hip+thrust+technika"
+  },
+  "Farmer walk": {
+    muscle: "Uchopová síla, trapézy, core",
+    desc: "Funkční cvik pro rozvoj síly celého těla. Chodíš s těžkými závaží v obou rukách.",
+    steps: ["Zvedni závaží (jednoručky, kettlebelly) z podlahy.", "Postůj vzpřímeně, ramena vzad.", "Krátkými kroky chůze na předepsanou vzdálenost.", "Záda rovná, core aktivní po celou dobu."],
+    tips: "💡 Neotáčej se s trhnutím – obrat dělej plynule.",
+    video: "https://www.youtube.com/results?search_query=farmer+walk+cvik"
+  },
+  "Výpady vzad": {
+    muscle: "Kvadricepsy, hýždě",
+    desc: "Unilaterální cvik pro nohy – každá noha pracuje zvlášť, odhalí silové rozdíly a rozvíjí rovnováhu.",
+    steps: ["Postav se vzpřímeně, ruce na bocích nebo s jednoručkami.", "Udělej velký krok dozadu zadní nohou.", "Pokles dolů – přední koleno nad přední patou (ne před ní).", "Odtlač se přední nohou a vrať se do stoje.", "Střídej nohy nebo dělej vše jednou nohou, pak druhou."],
+    tips: "💡 Přední koleno nikdy nepřesahuje špičku. Záda vzpřímená.",
+    video: "https://www.youtube.com/results?search_query=výpady+vzad+technika"
+  },
+  "Kliky": {
+    muscle: "Hrudník, triceps, ramena",
+    desc: "Klasický cvik s vlastní vahou. Silové základní cvičení bez potřeby vybavení.",
+    steps: ["Polož ruce na šířku ramen, prsty vpřed.", "Tělo v přímé linii od hlavy po paty.", "Pokrč lokty a sniž hrudník těsně k zemi.", "Tlačem rukou se vrať do výchozí polohy."],
+    tips: "💡 Lokty nevytáčej do stran – drž je pod úhlem cca 45° k tělu.",
+    video: "https://www.youtube.com/results?search_query=kliky+technika"
+  },
+  "Veslování": {
+    muscle: "Záda, biceps, ramena",
+    desc: "Tahový cvik pro záda s jednoručkou nebo na stroji. Rozvíjí střední část zad a biceps.",
+    steps: ["S jednoručkou: opři se o lavičku, záda rovná.", "Tahem přitáhni jednoručku k boku – loket vysoko.", "Lopatku stáhni k páteři v horní poloze.", "Kontrolovaně spusť dolů."],
+    tips: "💡 Pohyb zahajuj lopatkou, ne paží.",
+    video: "https://www.youtube.com/results?search_query=veslování+jednoručkou+technika"
+  },
+  "Glute bridge": {
+    muscle: "Hýždě, hamstringy",
+    desc: "Základní aktivační cvik pro hýžďové svaly. Ideální na začátek tréninku nebo jako izolovaný cvik.",
+    steps: ["Lehni na záda, kolena pokrčená, chodidla na zemi.", "Stáhni hýždě a zvedni boky nahoru.", "V horní poloze jsou ramena, boky a kolena v přímce.", "Drž 1–2 s, pak kontrolovaně spusť."],
+    tips: "💡 Nevytlačuj boky příliš vysoko – přetěžuješ bederní páteř.",
+    video: "https://www.youtube.com/results?search_query=glute+bridge+technika"
+  },
+  "Dead bug": {
+    muscle: "Hluboké svaly břicha (core)",
+    desc: "Bezpečný cvik pro aktivaci hlubokého stabilizačního systému. Chrání bederní páteř.",
+    steps: ["Lehni na záda, paže natažené ke stropu, kolena nad boky (90°).", "Přitlač záda k zemi – bederní lordóza se eliminuje.", "Pomalu spusť pravou paži a levou nohu k zemi.", "Vrať zpět a zopakuj na druhou stranu."],
+    tips: "💡 Záda musí být přitisknuta k zemi po celou dobu. Neklesají-li – zmenši rozsah pohybu.",
+    video: "https://www.youtube.com/results?search_query=dead+bug+cvik",
+    isHold: false
+  },
+  "Přítahy na hrazdě nebo kladce": {
+    muscle: "Záda (lat), biceps",
+    desc: "Král tahových cviků pro záda. Rozvíjí šířku a sílu zad.",
+    steps: ["Uchop hrazdu na šířku ramen nebo širší.", "Z visu začni tahem lopatek dolů.", "Přitáhni hrudník k hrazdě – bradu přes ni.", "Kontrolovaně zpět do plného visu."],
+    tips: "💡 Nezačínaj pohyb paží – zahajuj stažením lopatek.",
+    video: "https://www.youtube.com/results?search_query=přítahy+na+hrazdě+technika"
+  },
+  "Ramena push press": {
+    muscle: "Ramena, triceps, core",
+    desc: "Dynamická varianta tlaku nad hlavu s využitím pohybu nohou. Umožňuje větší zátěž.",
+    steps: ["Osa nebo jednoručky v úrovni ramen.", "Mírně pokrč kolena a rychlým propnutím nohou pomozte osu nahoru.", "Dokončete pohyb silou paží nad hlavu.", "Kontrolovaně vrať do výchozí polohy."],
+    tips: "💡 Impuls z nohou je malý – není to dřep. Jen odraz na nastartování pohybu.",
+    video: "https://www.youtube.com/results?search_query=push+press+technika"
+  },
+  "Triceps dips": {
+    muscle: "Triceps, hrudník",
+    desc: "Cvik s vlastní vahou pro triceps a dolní část hrudníku. Lze cvičit na lavičce nebo na bradlech.",
+    steps: ["Polož ruce za tělo na lavičce, nohy napnuté.", "Pokrč lokty a sniž tělo dolů.", "Lokty jdou rovně dozadu, ne do stran.", "Silou tricepsu se vrať nahoru."],
+    tips: "💡 Čím jsou nohy dál, tím je cvik těžší.",
+    video: "https://www.youtube.com/results?search_query=triceps+dips+lavička"
+  },
+  "Biceps zdvih": {
+    muscle: "Biceps",
+    desc: "Izolovaný cvik pro biceps s jednoručkami nebo osou.",
+    steps: ["Stůj vzpřímeně, jednoručky v pokrčených pažích, dlaně vpřed.", "Pokrč lokty a zdvihni závaží k ramenům.", "V horní poloze krátce drž stažení.", "Kontrolovaně spusť – loket se nepropíná úplně."],
+    tips: "💡 Loket drž pevně u těla. Pohyb jde jen v lokti.",
+    video: "https://www.youtube.com/results?search_query=biceps+curl+technika"
+  },
+  "Mrtvý tah": {
+    muscle: "Celý zadní řetězec",
+    desc: "Jeden z nejsilnějších cviků vůbec. Posiluje záda, hýždě, hamstringy i uchopovou sílu.",
+    steps: ["Chodidla na šířku boků, osa nad špičkami.", "Dřepni k ose, záda rovná, hrudník vytažený.", "Tahem chodidel do země zvedni osu – osa klouzá po nohách.", "Propni kyčle a kolena zároveň.", "Spusť kontrolovaně zpět na zem."],
+    tips: "💡 Záda nejsou nikdy ohnutá. Záda v neutrálním postavení = bezpečnost.",
+    video: "https://www.youtube.com/results?search_query=mrtvý+tah+technika"
+  },
+  "Dřep": {
+    muscle: "Kvadricepsy, hýždě, celé tělo",
+    desc: "Král cviků. Posiluje celou dolní část těla, záda i střed těla. Základ silového tréninku.",
+    steps: ["Osa na trapézech, úchop o něco širší než ramena.", "Chodidla na šířku ramen, špičky mírně ven.", "Kontrolovaně sniž tělo – kolena sledují špičky.", "Hloubka: stehna rovnoběžně nebo níže.", "Mohutným tlakem nohou se vrať nahoru."],
+    tips: "💡 Hrudník drž vzpřímený, záda v neutrálním postavení. Výdech při zvedání.",
+    video: "https://www.youtube.com/results?search_query=dřep+s+osou+technika"
+  },
+  "Výpady": {
+    muscle: "Kvadricepsy, hýždě",
+    desc: "Unilaterální cvik pro nohy. Rozvíjí sílu, rovnováhu a symetrii.",
+    steps: ["Udělej velký krok vpřed.", "Sniž zadní koleno k zemi.", "Přední koleno max. nad přední patou.", "Odtlač se a vrať do stoje nebo pokračuj krokem."],
+    tips: "💡 Zahajuj pohyb z kyčle, ne z kolena.",
+    video: "https://www.youtube.com/results?search_query=výpady+technika"
+  },
+  "Lýtka": {
+    muscle: "Lýtkové svaly",
+    desc: "Izolovaný cvik pro lýtkové svaly. Lze cvičit vestoje nebo v sedě.",
+    steps: ["Postav se na hranu schůdku nebo rovinu.", "Zdvihni se na špičky – plný rozsah pohybu.", "V horní poloze drž 1 s.", "Kontrolovaně spusť patu pod úroveň podložky."],
+    tips: "💡 Pomalé tempo = lepší procítění svalu.",
+    video: "https://www.youtube.com/results?search_query=lýtka+cvik+technika"
+  },
+  "Incline bench": {
+    muscle: "Horní hrudník, ramena",
+    desc: "Bench press na šikmé lavičce zaměřený na horní část hrudníku a přední deltový sval.",
+    steps: ["Nastav lavičku na 30–45°.", "Uchop osu na šířku ramen.", "Spusť na horní hrudník, lokty pod 45°.", "Vytlač osu plynule nahoru."],
+    tips: "💡 Čím vyšší sklon, tím více zaměření na ramena a méně na hrudník.",
+    video: "https://www.youtube.com/results?search_query=incline+bench+press+technika"
+  },
+  "Lateral raises": {
+    muscle: "Boční část deltového svalu",
+    desc: "Izolovaný cvik pro šíři ramen – zaměřuje se na střední deltový sval.",
+    steps: ["Stůj vzpřímeně, jednoručky po bocích.", "Zdvihni paže do strany do výšky ramen – lokty mírně pokrčené.", "Dlaně směřují dolů.", "Kontrolovaně spusť – nespolupomáhej tělem."],
+    tips: "💡 Malý palec mírně dolů (jako by's vylíval sklenici) = lepší aktivace středního deltu.",
+    video: "https://www.youtube.com/results?search_query=lateral+raises+technika"
+  },
+  "Triceps": {
+    muscle: "Triceps",
+    desc: "Izolovaný cvik pro triceps – stlačování kladky, french press nebo kickback.",
+    steps: ["Kladka: stůj u kladky, uchopi provaz nebo tyčku.", "Propínej lokty dolů, neodkloňuj lokte od těla.", "V dolní poloze krátce drž, pak kontrolovaně vrať."],
+    tips: "💡 Loket je pevný bod – pohyb jde jen z předloktí.",
+    video: "https://www.youtube.com/results?search_query=triceps+kladka+technika"
+  },
+  "Biceps": {
+    muscle: "Biceps",
+    desc: "Izolovaný cvik pro biceps.",
+    steps: ["Stoj nebo sed, jednoručky v pokrčených pažích.", "Flexí lokte zdvihni závaží ke klíční kosti.", "Kontrolovaně spusť – loket se nepropíná úplně."],
+    tips: "💡 Nesupinuj příliš v horní poloze – držení je neutrální nebo dlaně vpřed.",
+    video: "https://www.youtube.com/results?search_query=biceps+curl+technika"
+  },
+  "Zadní dřep": {
+    muscle: "Kvadricepsy, hýždě, hamstringy",
+    desc: "Dřep s osou na zádech – klasická varianta zaměřená na kvadricepsy a hýždě.",
+    steps: ["Osa na trapézech, nohy na šířku ramen.", "Pokrč kolena a sniž boky.", "Záda rovná, hrudník vzpřímený.", "Propni nohy zpět do stoje."],
+    tips: "💡 Váha je rovnoměrně rozložena přes celé chodidlo – ne na špičky.",
+    video: "https://www.youtube.com/results?search_query=zadní+dřep+technika"
+  },
+  "Hamstringy": {
+    muscle: "Hamstringy",
+    desc: "Izolovaný cvik pro hamstringy – leg curl na stroji nebo s gumou.",
+    steps: ["Lehni nebo sedni do přístroje, kotníky pod váleček.", "Pokrč kolena a přitáhni váleček k hýždím.", "V horní poloze krátce drž.", "Kontrolovaně vrať do výchozí polohy."],
+    tips: "💡 Boky netlačí do lavičky – jen nohy pracují.",
+    video: "https://www.youtube.com/results?search_query=leg+curl+hamstringy"
+  },
+};
+
+// ── Plan data ──────────────────────────────────────────────────────────────
+const PHASES = [
+  {
+    title: "Týden 1–4",
+    sub: "Začáteční adaptace – budování návyku · 3× silový trénink / 45–60 min",
+    days: [
+      { title: "Den A", sub: "Celé tělo 1", exercises: [
+        { name: "Dřep s vlastní vahou", sets: "3×12" },
+        { name: "Bench press / kliky na vyvýšení", sets: "3×10" },
+        { name: "Přítahy TRX nebo posilovací gumy", sets: "3×12" },
+        { name: "Rumunský mrtvý tah", sets: "3×10" },
+        { name: "Plank", sets: "3×30–40 s" },
+      ]},
+      { title: "Den B", sub: "Celé tělo 2", exercises: [
+        { name: "Leg press", sets: "3×12" },
+        { name: "Tlak nad hlavu s jednoručkami", sets: "3×10" },
+        { name: "Stahování kladky", sets: "3×12" },
+        { name: "Hip thrust", sets: "3×12" },
+        { name: "Farmer walk", sets: "3×40 m" },
+      ]},
+      { title: "Den C", sub: "Celé tělo 3", exercises: [
+        { name: "Výpady vzad", sets: "3×10 / nohu" },
+        { name: "Kliky", sets: "3×max" },
+        { name: "Veslování", sets: "3×12" },
+        { name: "Glute bridge", sets: "3×15" },
+        { name: "Dead bug", sets: "3×12" },
+      ]},
+    ],
+    extras: [
+      { title: "Chůze", text: "3–5× týdně, 30–60 min. Ideálně 8 000–12 000 kroků." },
+      { title: "Stres management", text: "10 min protahování denně. 1× týdně sauna nebo dechová cvičení." },
+    ]
+  },
+  {
+    title: "Týden 5–12",
+    sub: "Pokročilá fáze – budování síly a spalování tuku · Split: Horní / Dolní",
+    days: [
+      { title: "Den 1", sub: "Horní část těla", exercises: [
+        { name: "Bench press", sets: "4×8" },
+        { name: "Přítahy na hrazdě nebo kladce", sets: "4×8–10" },
+        { name: "Ramena push press", sets: "3×8" },
+        { name: "Triceps dips", sets: "3×10" },
+        { name: "Biceps zdvih", sets: "3×12" },
+      ]},
+      { title: "Den 2", sub: "Dolní část těla", exercises: [
+        { name: "Mrtvý tah", sets: "4×6" },
+        { name: "Dřep", sets: "4×8" },
+        { name: "Výpady", sets: "3×12" },
+        { name: "Lýtka", sets: "3×15" },
+      ]},
+      { title: "Den 3", sub: "Horní část 2", exercises: [
+        { name: "Incline bench", sets: "4×8" },
+        { name: "Veslování", sets: "4×10" },
+        { name: "Lateral raises", sets: "3×12" },
+        { name: "Triceps", sets: "3×12" },
+        { name: "Biceps", sets: "3×12" },
+      ]},
+      { title: "Den 4", sub: "Dolní část 2", exercises: [
+        { name: "Hip thrust", sets: "4×10" },
+        { name: "Leg press", sets: "3×12" },
+        { name: "Zadní dřep", sets: "3×8" },
+        { name: "Hamstringy", sets: "3×12" },
+      ]},
+    ],
+    extras: [
+      { title: "Kardio", text: "2× týdně 30–40 min rychlá chůze. 1× volné aktivní cardio (kolo, elipticál, trek)." },
+    ]
+  },
+  {
+    title: "Týden 13+",
+    sub: "Finální fáze – formování postavy · 4–5× silový trénink",
+    days: [
+      { title: "Silový trénink", sub: "Supersety, kratší pauzy, vyšší intenzita", exercises: [
+        { name: "Dřep", sets: "5×5" },
+        { name: "Bench press", sets: "5×5" },
+        { name: "Mrtvý tah", sets: "4×4" },
+        { name: "Přítahy na hrazdě nebo kladce", sets: "4×8" },
+        { name: "Hip thrust", sets: "4×10" },
+      ]},
+    ],
+    extras: [
+      { title: "Kardio 3× týdně", text: "1× intervaly 10–12 min. 2× střední intenzita." },
+    ]
+  }
+];
+
+// ── State ──────────────────────────────────────────────────────────────────
+let currentPhase = 0;
+let state = JSON.parse(localStorage.getItem('ft_state') || '{}');
+let openDays = {};
+
+function saveState() { localStorage.setItem('ft_state', JSON.stringify(state)); }
+function sk(p,d) { return `p${p}d${d}`; }
+function ek(p,d,e) { return `p${p}d${d}e${e}`; }
+
+// ── Rest Timer ─────────────────────────────────────────────────────────────
+let restDur = 90, restRemain = 90, restRunning = false, restInterval = null;
+const CIRCUM = 2 * Math.PI * 38; // 238.76
+
+function openRest() {
+  document.getElementById('rest-timer').classList.add('visible');
+  resetRest();
+}
+
+function closeRest() {
+  clearInterval(restInterval);
+  restRunning = false;
+  document.getElementById('rest-timer').classList.remove('visible');
+}
+
+function setRestDuration(s) {
+  restDur = s;
+  restRemain = s;
+  restRunning = false;
+  clearInterval(restInterval);
+  document.querySelectorAll('.rest-preset').forEach(b => b.classList.toggle('active', parseInt(b.textContent) === s || (s===60&&b.textContent==='60s') || (s===90&&b.textContent==='90s') || (s===120&&b.textContent==='2m') || (s===180&&b.textContent==='3m')));
+  updateRestDisplay();
+}
+
+function toggleRest() {
+  if (restRunning) {
+    clearInterval(restInterval);
+    restRunning = false;
+    document.getElementById('rest-play-btn').textContent = '▶ Start';
+  } else {
+    if (restRemain <= 0) restRemain = restDur;
+    restRunning = true;
+    document.getElementById('rest-play-btn').textContent = '⏸ Pauza';
+    restInterval = setInterval(() => {
+      restRemain--;
+      if (restRemain <= 0) {
+        restRemain = 0;
+        clearInterval(restInterval);
+        restRunning = false;
+        document.getElementById('rest-play-btn').textContent = '▶ Start';
+        if ('vibrate' in navigator) navigator.vibrate([200,100,200]);
+      }
+      updateRestDisplay();
+    }, 1000);
+  }
+}
+
+function resetRest() {
+  clearInterval(restInterval);
+  restRunning = false;
+  restRemain = restDur;
+  document.getElementById('rest-play-btn').textContent = '▶ Start';
+  updateRestDisplay();
+}
+
+function updateRestDisplay() {
+  const m = Math.floor(restRemain / 60);
+  const s = restRemain % 60;
+  document.getElementById('rest-display').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  const frac = restDur > 0 ? restRemain / restDur : 0;
+  const offset = CIRCUM * (1 - frac);
+  const arc = document.getElementById('rest-arc');
+  arc.style.strokeDashoffset = offset;
+  arc.classList.toggle('low', restRemain <= 10 && restRemain > 0);
+}
+
+// ── Hold Timer ─────────────────────────────────────────────────────────────
+const HOLD_CIRCUM = 2 * Math.PI * 68; // 427.26
+let holdDur = 35, holdRemain = 35, holdRunning = false, holdInterval = null;
+let holdExName = '', holdSerieText = '';
+
+function openHold(exName, setsText) {
+  holdExName = exName;
+  const info = EX_INFO[exName] || {};
+  const secs = info.holdSeconds || 35;
+  holdDur = secs;
+  holdRemain = secs;
+  holdRunning = false;
+  clearInterval(holdInterval);
+  document.getElementById('hold-ex-name').textContent = exName;
+  document.getElementById('hold-ex-sub').textContent = setsText;
+  document.getElementById('hold-play-btn').textContent = '▶ Start';
+  document.getElementById('hold-status').textContent = 'Stiskni start a drž pozici';
+  document.getElementById('hold-modal').classList.add('visible');
+  updateHoldDisplay();
+}
+
+function closeHold() {
+  clearInterval(holdInterval);
+  holdRunning = false;
+  document.getElementById('hold-modal').classList.remove('visible');
+}
+
+function toggleHold() {
+  if (holdRunning) {
+    clearInterval(holdInterval);
+    holdRunning = false;
+    document.getElementById('hold-play-btn').textContent = '▶ Pokračovat';
+    document.getElementById('hold-status').textContent = 'Pozastaveno';
+  } else {
+    if (holdRemain <= 0) { holdRemain = holdDur; }
+    holdRunning = true;
+    document.getElementById('hold-play-btn').textContent = '⏸ Pauza';
+    document.getElementById('hold-status').textContent = 'Drž pozici! 💪';
+    holdInterval = setInterval(() => {
+      holdRemain--;
+      if (holdRemain <= 0) {
+        holdRemain = 0;
+        clearInterval(holdInterval);
+        holdRunning = false;
+        document.getElementById('hold-play-btn').textContent = '✓ Hotovo!';
+        document.getElementById('hold-status').textContent = 'Výborně! Série splněna 🎉';
+        document.getElementById('hold-arc').classList.add('done');
+        if ('vibrate' in navigator) navigator.vibrate([300,100,300]);
+      }
+      updateHoldDisplay();
+    }, 1000);
+  }
+}
+
+function updateHoldDisplay() {
+  document.getElementById('hold-time').textContent = holdRemain;
+  const frac = holdDur > 0 ? holdRemain / holdDur : 0;
+  const offset = HOLD_CIRCUM * (1 - frac);
+  const arc = document.getElementById('hold-arc');
+  arc.style.strokeDashoffset = offset;
+  arc.classList.remove('done');
+}
+
+// ── Info Modal ─────────────────────────────────────────────────────────────
+function openInfo(exName) {
+  const info = EX_INFO[exName];
+  if (!info) return;
+  document.getElementById('info-name').textContent = exName;
+  document.getElementById('info-muscle').textContent = info.muscle || '';
+  document.getElementById('info-desc').textContent = info.desc || '';
+  const stepsEl = document.getElementById('info-steps');
+  stepsEl.innerHTML = (info.steps || []).map((s,i) =>
+    `<li><span class="step-num">${i+1}</span><span>${s}</span></li>`
+  ).join('');
+  document.getElementById('info-tips').innerHTML = info.tips ? `<strong>Tip:</strong> ${info.tips.replace(/^💡\s*/,'')}` : '';
+  const vid = document.getElementById('info-video');
+  if (info.video) {
+    vid.href = info.video;
+    vid.style.display = 'inline-flex';
+  } else {
+    vid.style.display = 'none';
+  }
+  document.getElementById('info-modal').classList.add('visible');
+}
+
+function closeInfo(e) {
+  if (!e || e.target === document.getElementById('info-modal')) {
+    document.getElementById('info-modal').classList.remove('visible');
+  }
+}
+
+// ── Phase ──────────────────────────────────────────────────────────────────
+function setPhase(i) {
+  currentPhase = i;
+  document.querySelectorAll('.phase-btn').forEach((b,idx) => b.classList.toggle('active', idx===i));
+  const phase = PHASES[i];
+  document.getElementById('phase-title').textContent = phase.title;
+  document.getElementById('phase-sub').textContent = phase.sub;
+  openDays = {};
+  render();
+}
+
+// ── Interactions ───────────────────────────────────────────────────────────
+function toggleDay(p, d) {
+  const k = sk(p,d);
+  openDays[k] = !openDays[k];
+  render();
+}
+
+function toggleDayDone(p, d, e) {
+  e.stopPropagation();
+  const k = sk(p,d);
+  state[k] = !state[k];
+  const day = PHASES[p].days[d];
+  day.exercises.forEach((_,ei) => { state[ek(p,d,ei)] = state[k]; });
+  saveState();
+  render();
+}
+
+function toggleEx(p, d, ei, e) {
+  e.stopPropagation();
+  const k = ek(p,d,ei);
+  state[k] = !state[k];
+  const day = PHASES[p].days[d];
+  state[sk(p,d)] = day.exercises.every((_,i) => state[ek(p,d,i)]);
+  saveState();
+  render();
+}
+
+function startDay(p, d, e) {
+  e.stopPropagation();
+  openDays[sk(p,d)] = true;
+  openRest();
+  render();
+}
+
+// ── Stats ──────────────────────────────────────────────────────────────────
+function updateStats() {
+  const phase = PHASES[currentPhase];
+  const totalDays = phase.days.length;
+  const doneDays = phase.days.filter((_,i) => state[sk(currentPhase,i)]).length;
+  let totalEx = 0, doneEx = 0;
+  phase.days.forEach((day,di) => {
+    day.exercises.forEach((_,ei) => {
+      totalEx++;
+      if (state[ek(currentPhase,di,ei)]) doneEx++;
+    });
+  });
+  const pct = totalEx ? Math.round(doneEx/totalEx*100) : 0;
+  document.getElementById('stat-days').textContent = `${doneDays}/${totalDays}`;
+  document.getElementById('stat-ex').textContent = `${pct}%`;
+  // Count sets
+  let sets = 0;
+  phase.days.forEach(day => {
+    day.exercises.forEach(ex => {
+      const m = ex.sets.match(/^(\d+)/);
+      if (m) sets += parseInt(m[1]);
+    });
+  });
+  document.getElementById('stat-sets').textContent = sets;
+  document.getElementById('prog-pct').textContent = `${pct}%`;
+  document.getElementById('prog-fill').style.width = `${pct}%`;
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────
+function render() {
+  const phase = PHASES[currentPhase];
+  const container = document.getElementById('days-container');
+
+  container.innerHTML = phase.days.map((day, di) => {
+    const dk = sk(currentPhase, di);
+    const isDone = !!state[dk];
+    const isOpen = !!openDays[dk];
+    const doneCount = day.exercises.filter((_,ei) => state[ek(currentPhase,di,ei)]).length;
+
+    return `
+    <div class="day-card ${isDone?'completed':''}" id="daycard-${di}">
+      <div class="day-header" onclick="toggleDay(${currentPhase},${di})">
+        <div class="day-check ${isDone?'done':''}" onclick="toggleDayDone(${currentPhase},${di},event)"></div>
+        <div class="day-info">
+          <div class="day-name">${day.title}</div>
+          <div class="day-meta">${day.sub} &nbsp;·&nbsp; ${doneCount}/${day.exercises.length} cviků</div>
+        </div>
+        <div class="day-actions">
+          <button class="start-btn" onclick="startDay(${currentPhase},${di},event)">▶ Začít</button>
+          <button class="chevron-btn ${isOpen?'open':''}">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <polyline points="4,6 8,10 12,6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="exercise-list ${isOpen?'open':''}">
+        ${day.exercises.map((ex, ei) => {
+          const exDone = !!state[ek(currentPhase,di,ei)];
+          const info = EX_INFO[ex.name] || {};
+          const isHold = !!info.isHold;
+          return `
+          <div class="ex-row">
+            <div class="ex-check ${exDone?'checked':''}" onclick="toggleEx(${currentPhase},${di},${ei},event)"></div>
+            <span class="ex-name ${exDone?'done':''}">${ex.name}</span>
+            ${isHold ? `<span class="ex-tag hold">výdrž</span>` : ''}
+            <span class="ex-sets">${ex.sets}</span>
+            ${isHold ? `<button class="timer-start-btn" onclick="openHold('${ex.name.replace(/'/g,"\\'")}','${ex.sets}')">⏱ Timer</button>` : ''}
+            <button class="info-btn" onclick="openInfo('${ex.name.replace(/'/g,"\\'")}')">?</button>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  // Extras
+  const extrasEl = document.getElementById('extras-container');
+  if (phase.extras && phase.extras.length) {
+    extrasEl.innerHTML = `<div class="extras-label">Doplňkové aktivity</div>` +
+      phase.extras.map(e => `
+        <div class="extra-card">
+          <div class="extra-title">${e.title}</div>
+          <div class="extra-text">${e.text}</div>
+        </div>`).join('');
+  } else {
+    extrasEl.innerHTML = '';
+  }
+
+  updateStats();
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+updateRestDisplay();
+render();
+
+// Register service worker for PWA
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
